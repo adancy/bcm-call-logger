@@ -6,7 +6,7 @@ components below, which remain under their own licences.
 | Component | Version | Licence |
 | --- | --- | --- |
 | [Microsoft Report Viewer for Windows Forms](https://www.nuget.org/packages/Microsoft.ReportingServices.ReportViewerControl.Winforms) | 150.1652.0 | Microsoft Software License Terms |
-| [Microsoft System CLR Types for SQL Server](https://www.nuget.org/packages/Microsoft.SqlServer.Types) | 14.0.314.76 | Microsoft Software License Terms |
+| [Microsoft System CLR Types for SQL Server](https://www.nuget.org/packages/Microsoft.SqlServer.Types) | 14.0.1016.290 | Microsoft Software License Terms |
 | [CsvHelper](https://joshclose.github.io/CsvHelper/) | 33.1.0 | Apache-2.0 (dual licensed MS-PL or Apache-2.0; used under Apache-2.0) |
 | [Microsoft.Data.Sqlite](https://learn.microsoft.com/dotnet/standard/data/sqlite/) | 10.0.16 | MIT |
 | [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw) | 2.1.14 | Apache-2.0 |
@@ -27,8 +27,8 @@ terms, and Microsoft's own third-party notices for Report Viewer, are in the `li
 the NuGet packages:
 
 - `licenses/ReportViewer/License_ReportViewer.rtf` and `licenses/ReportViewer/ThirdPartyNotices_ReportViewer.txt`
-- `licenses/SqlServerTypes/`: the licence file included in the Microsoft.SqlServer.Types package. The package's
-  published licence is the [Microsoft System CLR Types for Microsoft SQL Server 2017 terms](https://go.microsoft.com/fwlink/?linkid=842810).
+- `licenses/SqlServerTypes/license_SysClrTypes.rtf`: the [Microsoft System CLR Types for Microsoft SQL Server 2017
+  terms](https://go.microsoft.com/fwlink/?linkid=842810)
 
 BCM Call Logger uses these components only to render reports locally. Connecting BCM Call Logger to a Microsoft SQL
 Server database requires your own SQL Server licence.
