@@ -3,9 +3,7 @@
 All notable changes to BCM Call Logger are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-20
 
 The first open-source release, under the Apache License 2.0. Version 1.3.6 was the last commercial release.
 
@@ -58,5 +56,4 @@ The first open-source release, under the Apache License 2.0. Version 1.3.6 was t
 - The removed check-in had sent a hardware fingerprint over unencrypted HTTP, could disable the application
   remotely, and modified the Windows hosts file.
 
-[Unreleased]: https://github.com/adancy/bcm-call-logger/compare/v2.0.0...HEAD
 [2.0.0]: https://github.com/adancy/bcm-call-logger/releases/tag/v2.0.0
