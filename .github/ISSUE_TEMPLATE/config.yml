@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/adancy/bcm-call-logger/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Database setup help
+    url: https://github.com/adancy/bcm-call-logger/blob/main/docs/databases.md
+    about: Setting up SQLite, Access, SQL Server or MySQL.

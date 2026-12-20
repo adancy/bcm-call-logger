@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement, a new report or support for another log format.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the problem or task, not only the solution you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Suggested solution
+  - type: textarea
+    id: sample
+    attributes:
+      label: Log sample (for new formats or languages)
+      description: A few anonymised lines, with phone numbers replaced and the spacing of each line kept exactly as it is.
+      render: text

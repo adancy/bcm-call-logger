@@ -1,0 +1,13 @@
+# Normalise text files to LF in the repository and check them out with CRLF (Windows-only project).
+* text=auto eol=crlf
+
+# Binary files
+*.ico binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.bmp binary
+*.rpt binary
+*.md_ binary
+*.dll binary
+*.exe binary

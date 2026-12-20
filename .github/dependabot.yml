@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /src/BCMCallLogger
+      - /tests/BCMCallLogger.Tests
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      test-packages:
+        patterns:
+          - xunit*
+          - Microsoft.NET.Test.Sdk
+    ignore:
+      # Microsoft.Data.Sqlite 11 and later target only modern .NET, not .NET Framework 4.8.1.
+      - dependency-name: Microsoft.Data.Sqlite
+        versions: ['>= 11']
+      # CsvHelper 34 rewrote its API; moving to it needs code changes, not just a version bump.
+      - dependency-name: CsvHelper
+        update-types: ['version-update:semver-major']
+      # ReportViewer 150 is built against Microsoft.SqlServer.Types 14; keep the two in step by hand.
+      - dependency-name: Microsoft.SqlServer.Types
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

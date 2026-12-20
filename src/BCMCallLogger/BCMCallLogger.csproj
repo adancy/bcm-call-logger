@@ -1,0 +1,81 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net481</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BCMCallLogger</RootNamespace>
+    <AssemblyName>BCMCallLogger</AssemblyName>
+    <ApplicationIcon>bcm-call-logger.ico</ApplicationIcon>
+    <!-- x86: the legacy Access provider (Microsoft.Jet.OLEDB.4.0) only exists as a 32-bit component -->
+    <PlatformTarget>x86</PlatformTarget>
+    <GenerateResourceUsePreserializedResources>false</GenerateResourceUsePreserializedResources>
+    <Deterministic>true</Deterministic>
+    <!-- Show "2.0.0" rather than "2.0.0+<commit>" in the About box -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <!-- Assembly information -->
+  <PropertyGroup>
+    <Product>BCM Call Logger</Product>
+    <AssemblyTitle>BCM Call Logger</AssemblyTitle>
+    <Description>Process and report on Norstar/Avaya BCM and Avaya IP Office PABX call log files.</Description>
+    <Company>Lothian Productions</Company>
+    <Copyright>Copyright © 2009-2026 Andrew Dancy trading as Lothian Productions</Copyright>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BCMCallLogger.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.ReportingServices.ReportViewerControl.Winforms" Version="150.1652.0" />
+    <!-- Pinned: ReportViewer asks for 14.0.0, which is not on nuget.org -->
+    <PackageReference Include="Microsoft.SqlServer.Types" Version="14.0.314.76" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Name each form's resources after its class (namespace + name), not its folder -->
+    <EmbeddedResource Update="Forms\*.resx" DependentUpon="%(Filename).cs" />
+    <Compile Update="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reports are loaded by name: BCMCallLogger.Reports.SSRS.<name>.rdlc -->
+    <EmbeddedResource Include="Reports\SSRS\*.rdlc" />
+    <!-- Design-time schema used by the RDLC report designer only -->
+    <None Include="callsDataSet.xsd" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Empty Access database copied when the user creates a new legacy (.mdb) database -->
+    <None Include="master.md_" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Schema applied to new SQLite databases -->
+    <EmbeddedResource Include="Resources\sqlite.sql" LogicalName="BCMCallLogger.Resources.sqlite.sql" />
+    <!-- Scripts for setting up SQL Server and MySQL databases (see docs/databases.md), shipped next to the exe -->
+    <None Include="Resources\mysql.sql;Resources\sqlserver.sql" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

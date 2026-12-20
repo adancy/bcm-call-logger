@@ -1,0 +1,125 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The app and tests build with Visual Studio's MSBuild (.NET Framework 4.8.1);
+      # the .NET SDK is needed for dotnet test and for the report generator in tools/RdlcGen.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 9.0.x
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
+
+      - name: Work out the version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content src/BCMCallLogger/BCMCallLogger.csproj
+          $version = ($project.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -ne "v$version") {
+              throw "Tag $env:GITHUB_REF_NAME does not match the project version $version. Update <Version> in BCMCallLogger.csproj first."
+            }
+          } else {
+            $version = "$version-dev.$($env:GITHUB_SHA.Substring(0, 7))"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Version: $version"
+
+      - name: Build
+        run: msbuild BCMCallLogger.sln -restore -p:Configuration=Release -v:minimal -nologo
+
+      - name: Test
+        run: dotnet test tests/BCMCallLogger.Tests/BCMCallLogger.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: TestResults/
+
+      - name: Check the reports match their generator
+        shell: pwsh
+        run: |
+          dotnet run --project tools/RdlcGen
+          git diff --exit-code -- src/BCMCallLogger/Reports/SSRS
+          if ($LASTEXITCODE -ne 0) {
+            throw "The .rdlc files differ from what tools/RdlcGen generates. Change the generator, run it, and commit both."
+          }
+
+      - name: Package
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $stage = "package/BCMCallLogger-$env:VERSION"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item src/BCMCallLogger/bin/Release/net481/* $stage -Recurse -Exclude *.pdb
+          foreach ($doc in 'LICENSE', 'NOTICE', 'README.md', 'CHANGELOG.md', 'THIRD-PARTY-NOTICES.md') {
+            Copy-Item $doc $stage
+          }
+          Copy-Item docs "$stage/docs" -Recurse
+          # Microsoft's licence terms for the redistributed Report Viewer and SQL Server types (see THIRD-PARTY-NOTICES.md)
+          $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
+          [xml]$project = Get-Content src/BCMCallLogger/BCMCallLogger.csproj
+          $references = $project.Project.ItemGroup.PackageReference
+          $licences = @{
+            'ReportViewer'   = 'Microsoft.ReportingServices.ReportViewerControl.Winforms'
+            'SqlServerTypes' = 'Microsoft.SqlServer.Types'
+          }
+          foreach ($name in $licences.Keys) {
+            $package = $licences[$name]
+            $version = ($references | Where-Object { $_.Include -eq $package }).Version
+            $source = Join-Path $packages "$($package.ToLowerInvariant())/$version/license"
+            if (-not (Test-Path $source)) { throw "Licence files for $package $version not found at $source." }
+            New-Item -ItemType Directory -Force "$stage/licenses/$name" | Out-Null
+            Copy-Item "$source/*" "$stage/licenses/$name"
+          }
+          Compress-Archive -Path "$stage/*" -DestinationPath "package/BCMCallLogger-$env:VERSION.zip"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: BCMCallLogger-${{ steps.version.outputs.version }}
+          path: package/BCMCallLogger-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+
+  release:
+    # A v* tag (matching <Version>) creates a draft release with the zip attached, ready to review and publish.
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BCMCallLogger-${{ needs.build.outputs.version }}
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh release create "$TAG" "BCMCallLogger-$VERSION.zip" --draft --verify-tag --title "BCM Call Logger $VERSION" --generate-notes

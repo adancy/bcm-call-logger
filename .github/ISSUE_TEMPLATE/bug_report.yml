@@ -1,0 +1,68 @@
+name: Bug report
+description: Something does not work, or a log file will not import.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. **Please remove real phone numbers from anything you paste or attach.** For
+        security problems, do not open an issue: see SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Include any error message.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BCM Call Logger version
+      description: Shown in Help > About.
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: log-format
+    attributes:
+      label: Log format
+      options:
+        - Norstar standard (Norstar All / CLID)
+        - Norstar real time
+        - Avaya IP Office SMDR
+        - Meridian SL-1
+        - Not sure
+        - Not about log files
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite
+        - Microsoft Access
+        - Microsoft SQL Server
+        - MySQL or MariaDB
+        - Other (ODBC / OLE DB)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: sample
+    attributes:
+      label: Log sample
+      description: |
+        For import problems, paste a few lines from the log, with phone numbers replaced (for example with
+        01632 960xxx or 07700 900xxx). Keep the spacing of each line exactly as it is.
+      render: text
+  - type: textarea
+    id: trace-log
+    attributes:
+      label: Trace log
+      description: Relevant lines from %LOCALAPPDATA%\BCM Call Logger\BCMCallLogger.log, with phone numbers removed.
+      render: text
